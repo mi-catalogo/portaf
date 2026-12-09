@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3e2723"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><title>Boletas y Facturas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px system-ui,sans-serif;background:#f4f1ee;color:#222;padding:6px 8px env(safe-area-inset-bottom)}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:14px;color:#fff;font-weight:800;min-height:58px;font-size:20px;padding:6px;line-height:1.1}
+button:active{filter:brightness(.8);transform:scale(.97)}
+#top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#top button,#top select{min-height:40px;padding:6px 10px;background:#3e2723;color:#fff;border-radius:8px;font-size:15px}
+.seg{display:flex}.seg button{border-radius:8px 0 0 8px;opacity:.5}.seg button+button{border-radius:0 8px 8px 0}.seg .on{opacity:1}
+#num{flex:1;min-width:110px;font-weight:700;font-size:17px;padding:6px;border:1px solid #bbb;border-radius:8px}
+details{margin:6px 0}summary{padding:6px 0;font-weight:700}details input{display:block;width:100%;margin:3px 0;padding:8px;border:1px solid #bbb;border-radius:8px}
+#lst{background:#fff;border-radius:12px;padding:8px 12px;min-height:70px;max-height:26vh;overflow:auto;margin:6px 0;font-size:17px}
+.it{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #ccc}.cu{background:#fff2cc}.tt{text-align:right;padding-top:6px}.tt b{font-size:24px}
+#msg{background:#1f3864;color:#fff;border-radius:12px;padding:10px;margin:6px 0;font-weight:800;font-size:18px;white-space:pre-line;min-height:62px}
+.zt{margin:8px 2px 2px;font-size:15px;font-weight:800;letter-spacing:.5px;color:#5a3e38}
+.z{padding:4px;border-radius:16px;border:3px solid transparent;transition:opacity .2s}.z.act{background:#fff3cd;border-color:#f9a825}.z.dim{opacity:.5}
+#un,#cp{display:flex;gap:8px}#un button{flex:1;background:#1565c0;font-size:24px;min-height:62px}
+#pr{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pr button{background:#00897b;min-height:60px}
+#cp button{background:#f9a825;color:#281e00;flex:1;font-size:26px}#cp .pc{background:#ef6c00;color:#fff;flex:2.2;font-size:20px}
+#bot{display:grid;grid-template-columns:1.45fr 1fr;gap:8px;margin-top:4px}
+#kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#kp button{background:#37474f;font-size:30px;min-height:68px}#kp .bo{background:#cfd8dc;color:#222;font-size:13px}
+#ac{display:flex;flex-direction:column;gap:8px}#bA{background:#2e7d32;min-height:84px;font-size:22px}#bQ{background:#c62828;font-size:16px}#bS{background:#283593;font-size:18px}
+#bP{background:#6a1b9a;min-height:84px;font-size:22px}#bV{background:#607d8b;min-height:44px;font-size:14px}
+@media (orientation:landscape) and (min-width:680px){#app{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;align-items:start}#lst{max-height:22vh}}
+dialog{width:min(94vw,520px);border:0;border-radius:12px;padding:12px;max-height:88vh}dialog::backdrop{background:#0008}
+dialog textarea,dialog input[type=number]{width:100%;padding:6px;border:1px solid #bbb;border-radius:8px}dialog label{display:block;margin:8px 0 2px;font-weight:700}
+#pp{font:13px/1.25 ui-monospace,monospace;width:48ch;max-width:100%;margin:0 auto;background:#fff;padding:8px;overflow:auto;border:1px solid #ccc}
+.hv{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #ddd}.hv button{background:#7030a0;padding:6px 10px;min-height:34px;font-size:15px}
+.dl{display:flex;gap:6px;margin-top:10px}.dl button{flex:1;background:#555;font-size:16px;min-height:48px}
+</style></head><body>
+<div id="top"><div class="seg"><button id="tF">Factura</button><button id="tB">Boleta</button></div>
+<input id="num" aria-label="Numero del comprobante"><select id="wd"><option value="80">80 mm</option><option value="58">58 mm</option></select>
+<button id="bH">Historial</button><button id="bC">Ajustes</button></div>
+<details><summary>Cliente</summary><input id="cn" placeholder="Cliente"><input id="cd" placeholder="RUC / DNI" inputmode="numeric"><input id="ca" placeholder="Dirección"></details>
+<div id="app"><div id="sel"><div id="lst"></div><div id="msg"></div>
+<div class="zt">UNIDAD</div><div class="z" id="zU"><div id="un"></div></div>
+<div class="zt">PRODUCTO</div><div class="z" id="zP"><div id="pr"></div></div>
+<div class="zt">EXTRA (opcional)</div><div class="z" id="zE"><div id="cp"></div></div></div>
+<div id="bot"><div><div class="zt">NÚMEROS</div><div class="z" id="zN"><div id="kp"></div></div></div>
+<div><div class="zt">ACCIONES</div><div id="ac"><button id="bA">AGREGAR</button><button id="bQ">QUITAR ÚLTIMO</button><button id="bS">GUARDAR</button><button id="bP">IMPRIMIR</button><button id="bV">VISTA PREVIA</button></div></div></div></div>
+<dialog id="dp"><div id="pp"></div><div class="dl"><button id="pI" style="background:#7030a0">Imprimir</button><button class="x">Cerrar</button></div></dialog>
+<dialog id="dh"><b>Historial</b><div id="hl"></div><div class="dl"><button id="hE" style="background:#008080">Exportar CSV</button><button class="x">Cerrar</button></div></dialog>
+<dialog id="dc"><b>Ajustes</b>
+<label>Productos (uno por línea)</label><textarea id="fp" rows="5"></textarea>
+<label>Unidades</label><textarea id="fu" rows="3"></textarea>
+<label>Complementos (# y x piden un número)</label><textarea id="fc" rows="3"></textarea>
+<label>Datos del negocio (la 1.ª línea sale grande)</label><textarea id="fe" rows="6"></textarea>
+<label>Mensaje final ({doc} = factura o boleta)</label><textarea id="ff" rows="4"></textarea>
+<label>IGV (%)</label><input id="fi" type="number">
+<label><input type="checkbox" id="fa"> Usar tildes y ñ (si salen símbolos raros, desactívalo)</label>
+<label><input type="checkbox" id="fg"> Mensaje final en letra alta</label>
+<div class="dl"><button id="cS" style="background:#008080">Guardar ajustes</button><button class="x">Cerrar</button></div></dialog>
+<script>
+//CORE
+const $=s=>document.querySelector(s),K='pos1',esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D={tipo:'Factura',nums:{Factura:'E001-420',Boleta:'EB01-1'},w:80,
+emisor:['PLASTIC MANUEL','RUC 10328347062','JR. ESPINAR S/N CASCO URBANO','MERCADO MODELO','ANCASH - SANTA - CHIMBOTE'],
+pie:'Esta es una representación impresa de la {doc} electrónica, generada en el Sistema de SUNAT. Puede verificarla utilizando su clave SOL',
+prod:['VASOS','BOLSAS','SERVILLETAS','CUBIERTOS','PLATOS'],uni:['PAQ','CIEN','CAJ'],comp:['#','BIO','x'],igv:18,acc:false,pieG:true,
+ventas:[],items:[],cli:{n:'',d:'',a:''}};
+let S;try{S=Object.assign({},D,JSON.parse(localStorage[K]||'{}'))}catch(e){S=D}
+const r2=n=>Math.round(n*100)/100,M=n=>'S/ '+n.toFixed(2);
+const tot=it=>{const t=r2(it.reduce((a,i)=>a+i.p,0)),s=r2(t/(1+S.igv/100));return{t,s,i:r2(t-s)}};
+const T=t=>S.acc?t.normalize('NFC'):t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const AC={'á':160,'é':130,'í':161,'ó':162,'ú':163,'ñ':164,'Ñ':165,'Á':181,'É':144,'Í':214,'Ó':224,'Ú':233,'ü':129,'Ü':154,'¿':168,'¡':173,'°':248};
+function ops(v){const c=S.w==58?32:48,o=[],A=(t,x)=>o.push(Object.assign({t,al:'l'},x)),
+W=(t,n)=>{const r=[];let l='';for(const w of String(t).split(/\s+/)){if(!w)continue;if(!l)l=w;else if(l.length+1+w.length<=n)l+=' '+w;else{r.push(l);l=w}}if(l)r.push(l);return r},
+dash='-'.repeat(c),lr=(l,r,n)=>l+' '.repeat(Math.max(1,n-l.length-r.length))+r;
+W(v.tipo=='Factura'?'FACTURA ELECTRÓNICA':'BOLETA DE VENTA ELECTRÓNICA',c/2).forEach(t=>A(t,{al:'c',sw:2,sh:2,b:1}));
+A(v.num,{al:'c',sw:2,sh:2,b:1});A('');
+S.emisor.forEach((t,i)=>W(t,c).forEach(x=>A(x,{al:'c',sh:i?1:2,b:i?0:1})));
+A(dash);A('FECHA: '+v.fecha);
+if(v.cli.n)W('CLIENTE: '+v.cli.n,c).forEach(x=>A(x));
+if(v.cli.d)A((v.tipo=='Factura'?'RUC: ':'DNI: ')+v.cli.d);
+if(v.cli.a)W('DIREC.: '+v.cli.a,c).forEach(x=>A(x));
+A(dash);const uw=Math.max(3,...S.uni.map(x=>x.length));
+v.items.forEach(i=>{const p=M(i.p),q=String(i.c);
+if(c==48){const dw=c-uw-16,ps=W(i.d,dw);A(q.padStart(3)+' '+i.u.padEnd(uw)+' '+(ps[0]||'').padEnd(dw)+p.padStart(11));ps.slice(1).forEach(x=>A(' '.repeat(uw+5)+x))}
+else{W(i.d,c).forEach(x=>A(x,{b:1}));A(lr(q+' '+i.u,p,c))}});
+A(dash);const t=tot(v.items);A(lr('SUBTOTAL:',M(t.s),c));A(lr('IGV:',M(t.i),c));
+A(lr('TOTAL:',M(t.t),c/2),{sw:2,sh:2,b:1});A(dash);
+W(S.pie.replace('{doc}',v.tipo.toLowerCase()),c).forEach(x=>A(x,{al:'c',sh:S.pieG?2:1}));
+o.forEach(x=>x.t=T(x.t));return o}
+function bytes(o){const B=[27,64];if(S.acc)B.push(27,116,19);
+for(const x of o){B.push(27,97,x.al=='c'?1:0,27,69,x.b?1:0,29,33,((x.sw||1)-1)<<4|((x.sh||1)-1));
+for(const ch of x.t){const k=ch.charCodeAt(0);B.push(k<128?k:(S.acc&&AC[ch])||63)}B.push(10)}
+B.push(29,33,0,27,69,0,27,97,0,27,100,4,29,86,66,0);return B}
+//ENDCORE
+let cur,wn='';const nw=()=>({c:'',u:'',p:'',cm:[],n:null,pr:''});cur=nw();
+const step=()=>!cur.u?1:!cur.p?2:3,desc=()=>[cur.p,...cur.cm,cur.n?cur.n.s+cur.n.b:''].filter(Boolean).join(' ');
+const dirty=()=>cur.c||cur.u||cur.p||cur.pr||cur.cm.length||cur.n,m=t=>{wn=t;navigator.vibrate&&navigator.vibrate(40)};
+const ap=(s,t)=>t=='.'?(s.includes('.')?s:(s||'0')+'.'):s.length<9?s+t:s;
+const fin=()=>{if(cur.n){if(cur.n.b)cur.cm.push(cur.n.s+cur.n.b);cur.n=null}};
+const isN=c=>c=='#'||c.toLowerCase()=='x';
+function Kk(t){if(t=='BORRAR'){const s=step();if(s==3){if(cur.n)cur.n=null;else if(cur.pr)cur.pr='';else if(cur.cm.length)cur.cm.pop();else cur.p=''}else if(s==2)cur.u='';else cur.c='';return}
+const s=step();if(s==2)return m('Ahora elige el PRODUCTO');
+if(s==1)cur.c=ap(cur.c,t);else if(cur.n){if(t!='.'&&cur.n.b.length<6)cur.n.b+=t}else cur.pr=ap(cur.pr,t)}
+function U(u){if(step()==3)return m('Ya estás en el precio. Usa BORRAR para volver');if(!(+cur.c>0))return m('Primero escribe la CANTIDAD');cur.u=u}
+function P(p){if(step()==1)return m('Primero escribe la CANTIDAD y elige la unidad');cur.p=p}
+function C(c){if(step()<3)return m('Primero elige el PRODUCTO');fin();if(c=='PRECIO')return;if(isN(c))cur.n={s:c,b:''};else cur.cm.push(c)}
+function Ag(){fin();if(!(+cur.c>0&&cur.u&&cur.p&&+cur.pr>0))return m('Falta cantidad, unidad, producto o precio');
+S.items.push({c:+cur.c,u:cur.u,d:desc(),p:+cur.pr});cur=nw()}
+function Qu(){if(dirty())cur=nw();else if(S.items.length)S.items.pop();else m('No hay filas para quitar')}
+const hoy=()=>{const d=new Date();return[String(d.getDate()).padStart(2,0),String(d.getMonth()+1).padStart(2,0),d.getFullYear()].join('/')};
+const venta=()=>({tipo:S.tipo,num:S.nums[S.tipo],fecha:hoy(),cli:{...S.cli},items:S.items.map(i=>({...i}))});
+function listo(){if(dirty()){m('Tienes una fila sin terminar: AGREGAR o BORRAR');return 0}if(!S.items.length){m('No hay productos agregados');return 0}return 1}
+function imp(v){let s='';for(const b of bytes(ops(v)))s+=String.fromCharCode(b);
+location.href='intent:base64,'+btoa(s)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;'}
+const inc=n=>{const r=n.match(/^(.*?)(\d+)$/);return r?r[1]+String(+r[2]+1).padStart(r[2].length,'0'):n};
+function Gu(){if(!listo())return;const v=venta();if(S.ventas.some(x=>x.tipo==v.tipo&&x.num==v.num)&&!confirm('Ese número ya fue guardado. ¿Guardar igual?'))return;
+S.ventas.push(v);S.nums[S.tipo]=inc(v.num);S.items=[];S.cli={n:'',d:'',a:''};m('Guardado '+v.num+'. Siguiente: '+S.nums[S.tipo])}
+function prev(v){$('#pp').innerHTML=ops(v).map(x=>`<div style="text-align:${x.al=='c'?'center':'left'};font-size:${x.sw||1}em;font-weight:${x.b?700:400};line-height:${1.25*(x.sh||1)}em;white-space:pre">${esc(x.t)||'&nbsp;'}</div>`).join('');
+$('#pI').onclick=()=>imp(v);$('#dp').showModal()}
+function hist(){$('#hl').innerHTML=S.ventas.length?S.ventas.map((v,k)=>`<div class="hv"><span>${v.tipo} ${esc(v.num)}<br>${v.fecha} · ${M(tot(v.items).t)}</span><button data-k="${k}">Reimprimir</button></div>`).reverse().join(''):'<p>Aún no hay ventas guardadas.</p>';
+$('#hl').querySelectorAll('button').forEach(b=>b.onclick=()=>imp(S.ventas[b.dataset.k]));$('#dh').showModal()}
+function csv(){const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',r4=n=>Math.round(n*1e4)/1e4,g=1+S.igv/100,
+r=[['tipo','numero','fecha','cliente','doc','direccion','cant','unidad','descripcion','precio','p_unitario','sunat','subtotal','igv','total']];
+S.ventas.forEach(v=>{const t=tot(v.items);v.items.forEach(i=>r.push([v.tipo,v.num,v.fecha,v.cli.n,v.cli.d,v.cli.a,i.c,i.u,i.d,i.p,r4(i.p/i.c),r4(i.p/i.c/g),t.s,t.i,t.t]))});
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+r.map(x=>x.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='ventas.csv';a.click()}
+function btns(){const mk=(id,arr,cls,fn)=>{const e=$(id);e.innerHTML='';arr.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.className=cls;b.onclick=()=>{wn='';fn(x);R()};e.append(b)})};
+mk('#un',S.uni,'un',U);mk('#pr',S.prod,'pd',P);mk('#cp',[...S.comp,'PRECIO'],'ex',C);$('#cp').lastChild.className='pc';
+mk('#kp',['1','2','3','4','5','6','7','8','9','BORRAR','0','.'],'nm',Kk);$('#kp').children[9].className='bo'}
+function R(){$('#tF').classList.toggle('on',S.tipo=='Factura');$('#tB').classList.toggle('on',S.tipo=='Boleta');
+$('#num').value=S.nums[S.tipo];$('#wd').value=S.w;$('#cn').value=S.cli.n;$('#cd').value=S.cli.d;$('#ca').value=S.cli.a;
+let h=S.items.map(i=>`<div class="it"><span>${i.c} ${esc(i.u)} ${esc(i.d)}</span><b>${M(i.p)}</b></div>`).join('');
+if(dirty())h+=`<div class="it cu"><span>${cur.c} ${esc(cur.u)} ${esc(desc())}</span><b>${cur.pr?M(+cur.pr):''}</b></div>`;
+const t=tot(S.items);$('#lst').innerHTML=h+`<div class="tt">Subtotal ${M(t.s)} · IGV ${M(t.i)} · <b>TOTAL ${M(t.t)}</b></div>`;
+const s=step(),z=s==1?(+cur.c>0?'UN':'N'):s==2?'P':'EN';
+[['U','zU'],['P','zP'],['E','zE'],['N','zN']].forEach(([k,id])=>{const e=$('#'+id),on=z.includes(k);e.classList.toggle('act',on);e.classList.toggle('dim',!on)});
+$('#msg').textContent=wn||(cur.n?'EXTRA con número\nEscribe el número con los NÚMEROS y luego toca PRECIO':s==1?'PASO 1\nEscribe la CANTIDAD con los números y toca la UNIDAD':s==2?'PASO 2\nElige el PRODUCTO':'PASO 3\nEXTRA (opcional) o escribe el PRECIO con los números. Luego toca AGREGAR');
+wn='';localStorage[K]=JSON.stringify(S)}
+const go=f=>()=>{wn='';f();R()};
+$('#tF').onclick=go(()=>S.tipo='Factura');$('#tB').onclick=go(()=>S.tipo='Boleta');
+$('#num').onchange=e=>{S.nums[S.tipo]=e.target.value.trim();R()};$('#wd').onchange=e=>{S.w=+e.target.value;R()};
+['n','d','a'].forEach(k=>$('#c'+k).oninput=e=>{S.cli[k]=e.target.value;localStorage[K]=JSON.stringify(S)});
+$('#bA').onclick=go(Ag);$('#bQ').onclick=go(Qu);$('#bS').onclick=go(Gu);
+$('#bP').onclick=()=>{wn='';if(listo())imp(venta());else R()};$('#bV').onclick=()=>{wn='';if(listo())prev(venta());else R()};
+$('#bH').onclick=hist;$('#hE').onclick=csv;document.querySelectorAll('.x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#bC').onclick=()=>{$('#fp').value=S.prod.join('\n');$('#fu').value=S.uni.join('\n');$('#fc').value=S.comp.join('\n');$('#fe').value=S.emisor.join('\n');
+$('#ff').value=S.pie;$('#fi').value=S.igv;$('#fa').checked=S.acc;$('#fg').checked=S.pieG;$('#dc').showModal()};
+const ls=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+$('#cS').onclick=()=>{S.prod=ls('#fp').slice(0,12);S.uni=ls('#fu').slice(0,4);S.comp=ls('#fc').slice(0,8);S.emisor=ls('#fe');S.pie=$('#ff').value.trim();
+S.igv=+$('#fi').value||18;S.acc=$('#fa').checked;S.pieG=$('#fg').checked;cur=nw();btns();R();$('#dc').close()};
+btns();R();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
